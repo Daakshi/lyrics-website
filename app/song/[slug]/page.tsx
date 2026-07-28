@@ -5,12 +5,13 @@ import Footer from "@/components/Footer";
 import { notFound } from "next/navigation";
 
 type Props = {
-  params: Promise<{ id: string }>;
+  params: Promise<{ slug: string }>;
 };
 
 export async function generateMetadata({ params }: Props) {
-  const { id } = await params;
-  const song = await prisma.song.findUnique({ where: { id } });
+  const { slug: rawSlug } = await params;
+  const slug = decodeURIComponent(rawSlug);
+  const song = await prisma.song.findUnique({ where: { slug } });
   
   if (!song) {
     return { title: "Song Not Found" };
@@ -28,10 +29,11 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function SongPage({ params }: Props) {
-  const { id } = await params;
+  const { slug: rawSlug } = await params;
+  const slug = decodeURIComponent(rawSlug);
 
   const song = await prisma.song.findUnique({
-    where: { id },
+    where: { slug },
   });
 
   if (!song) {

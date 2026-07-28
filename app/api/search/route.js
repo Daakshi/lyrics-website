@@ -27,6 +27,14 @@ export async function GET(req) {
                 },
             ],
         },
+        select: {
+            slug: true,
+            title: true,
+            lyrics: true,
+            artist: true,
+            image: true,
+            createdAt: true,
+        },
         orderBy: {
             createdAt: "desc",
         },

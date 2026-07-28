@@ -15,6 +15,6 @@ export async function POST(req) {
 
     return Response.json({ success: false, message: "Invalid password" });
   } catch (error) {
-    return Response.json({ success: false, message: error.message }, { status: 500 });
+    return Response.json({ success: false, message: "Internal server error" }, { status: 500 });
   }
 }

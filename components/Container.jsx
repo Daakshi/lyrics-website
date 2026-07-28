@@ -32,10 +32,10 @@ export default function Container({ songs = [], search = "", loading = false }) 
   }, []);
 
   // Delete function
-  const handleDelete = (id) => {
+  const handleDelete = (slug) => {
     if (!confirm("Are you sure you want to delete this bhajan?")) return;
 
-    fetch(`/api/songs/${id}`, {
+    fetch(`/api/songs/${slug}`, {
       method: "DELETE",
     })
       .then((res) => res.json())
@@ -77,9 +77,9 @@ export default function Container({ songs = [], search = "", loading = false }) 
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8 py-8 px-2">
       {songs.map((song, index) => (
         <div
-          key={song.id ?? index}
+          key={song.slug ?? index}
           className="bg-white/80 backdrop-blur-sm border border-red-900/5 rounded-[2rem] p-6 flex flex-col md:flex-row items-center md:items-center gap-6 group cursor-pointer hover:bg-white hover:shadow-2xl hover:shadow-red-900/10 transition-all duration-700 relative overflow-hidden"
-          onClick={() => router.push(`/song/${song.id}`)}
+          onClick={() => router.push(`/song/${song.slug}`)}
         >
           {/* Thumbnail Placeholder */}
           <div className="shrink-0 w-24 h-24 md:w-32 md:h-32 rounded-2xl overflow-hidden relative shadow-lg">
@@ -113,7 +113,7 @@ export default function Container({ songs = [], search = "", loading = false }) 
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      handleDelete(song.id);
+                      handleDelete(song.slug);
                     }}
                     className="p-2.5 rounded-full bg-red-100/50 text-red-900 hover:bg-red-600 hover:text-white transition-all shadow-sm border border-red-900/10"
                     title="Delete Bhajan"
