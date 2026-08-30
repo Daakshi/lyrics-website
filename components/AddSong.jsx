@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { X } from "lucide-react";
 
 const AddSong = ({ close }) => {
   const [title, setTitle] = useState("");
@@ -10,6 +11,11 @@ const AddSong = ({ close }) => {
   const [youtubeUrl, setYoutubeUrl] = useState("");
 
   const handleAddSong = () => {
+    if (!title.trim() || !lyrics.trim()) {
+      alert("Title and lyrics cannot be empty");
+      return;
+    }
+
     const formData = new FormData();
     formData.append("title", title);
     formData.append("lyrics", lyrics);
@@ -28,7 +34,7 @@ const AddSong = ({ close }) => {
         setTimeout(() => {
           close();
           window.location.reload();
-        }, 500);
+        }, 300);
       })
       .catch((err) => {
         console.log(err);
@@ -36,44 +42,154 @@ const AddSong = ({ close }) => {
   };
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black/20 z-[100] p-4 backdrop-blur-md">
-      <div className="bg-[#FDF8F1] border border-red-900/10 rounded-[3rem] w-full max-w-lg p-6 md:p-10 relative overflow-hidden shadow-2xl animate-fadeInScale">
-        <div className="absolute -top-20 -right-20 w-40 h-40 bg-amber-500/10 blur-3xl rounded-full"></div>
-        
-        <h2 className="text-[#5D1E1E] text-4xl font-serif font-bold mb-8 relative">Add New Bhajan</h2>
+    <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-[100] p-4 backdrop-blur-sm animate-fadeIn">
+      <div
+        className="relative overflow-hidden animate-fadeInScale max-h-[90vh] overflow-y-auto"
+        style={{
+          background: '#FDFBF7',
+          border: '1px solid rgba(107,26,26,0.08)',
+          borderRadius: '2rem',
+          width: '100%',
+          maxWidth: '540px',
+          padding: '2.5rem',
+          boxShadow: '0 25px 60px rgba(0,0,0,0.18)',
+        }}
+      >
+        {/* Header */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2rem' }}>
+          <h2
+            className="font-serif font-bold text-[#4A1010]"
+            style={{ fontSize: '2.25rem', margin: 0 }}
+          >
+            Add New Bhajan
+          </h2>
+          <button
+            onClick={close}
+            className="cursor-pointer transition-colors"
+            style={{
+              background: 'none',
+              border: 'none',
+              color: 'rgba(107,26,26,0.4)',
+              padding: '0.5rem',
+              borderRadius: '50%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+            onMouseEnter={(e) => e.currentTarget.style.color = '#6B1A1A'}
+            onMouseLeave={(e) => e.currentTarget.style.color = 'rgba(107,26,26,0.4)'}
+          >
+            <X size={22} />
+          </button>
+        </div>
 
-        <div className="space-y-6 relative">
-          <div className="space-y-2">
-            <label className="text-[#6B5D5D] text-sm font-bold ml-4">Bhajan Title</label>
+        {/* Form Fields */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+          
+          {/* Bhajan Title */}
+          <div>
+            <label
+              className="font-sans font-bold text-[#6B5D5D]"
+              style={{ fontSize: '0.85rem', display: 'block', marginBottom: '0.5rem' }}
+            >
+              Bhajan Title
+            </label>
             <input
               type="text"
               placeholder="Enter title..."
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full bg-white border border-red-300/30 rounded-2xl p-4 text-red-900 font-medium focus:ring-4 focus:ring-amber-500/10 transition-all outline-none"
+              className="font-sans"
+              style={{
+                width: '100%',
+                background: '#FFFFFF',
+                border: '1px solid rgba(252, 165, 165, 0.4)',
+                borderRadius: '1rem',
+                padding: '0.9rem 1.25rem',
+                fontSize: '0.95rem',
+                color: '#6B1A1A',
+                outline: 'none',
+                boxSizing: 'border-box',
+                transition: 'border-color 0.2s, box-shadow 0.2s',
+              }}
+              onFocus={(e) => {
+                e.target.style.borderColor = '#C07A2B';
+                e.target.style.boxShadow = '0 0 0 3px rgba(192,122,43,0.15)';
+              }}
+              onBlur={(e) => {
+                e.target.style.borderColor = 'rgba(252, 165, 165, 0.4)';
+                e.target.style.boxShadow = 'none';
+              }}
             />
           </div>
 
-          <div className="space-y-2">
-            <label className="text-[#6B5D5D] text-sm font-bold ml-4">Lyrics / Meaning</label>
+          {/* Lyrics / Meaning */}
+          <div>
+            <label
+              className="font-sans font-bold text-[#6B5D5D]"
+              style={{ fontSize: '0.85rem', display: 'block', marginBottom: '0.5rem' }}
+            >
+              Lyrics / Meaning
+            </label>
             <textarea
               placeholder="Enter lyrics here..."
               value={lyrics}
               onChange={(e) => setLyrics(e.target.value)}
-              className="w-full bg-white border border-red-300/30 rounded-2xl p-4 text-red-900 font-medium h-48 resize-none focus:ring-4 focus:ring-amber-500/10 transition-all outline-none"
+              className="font-sans"
+              rows={6}
+              style={{
+                width: '100%',
+                background: '#FFFFFF',
+                border: '1px solid rgba(252, 165, 165, 0.4)',
+                borderRadius: '1rem',
+                padding: '1rem 1.25rem',
+                fontSize: '0.95rem',
+                color: '#6B1A1A',
+                outline: 'none',
+                resize: 'vertical',
+                boxSizing: 'border-box',
+                lineHeight: '1.6',
+                transition: 'border-color 0.2s, box-shadow 0.2s',
+              }}
+              onFocus={(e) => {
+                e.target.style.borderColor = '#C07A2B';
+                e.target.style.boxShadow = '0 0 0 3px rgba(192,122,43,0.15)';
+              }}
+              onBlur={(e) => {
+                e.target.style.borderColor = 'rgba(252, 165, 165, 0.4)';
+                e.target.style.boxShadow = 'none';
+              }}
             />
           </div>
 
-          <div className="space-y-2">
-            <label className="text-[#6B5D5D] text-sm font-bold ml-4">Image URL (Optional)</label>
+          {/* Image URL & File Upload */}
+          <div>
+            <label
+              className="font-sans font-bold text-[#6B5D5D]"
+              style={{ fontSize: '0.85rem', display: 'block', marginBottom: '0.5rem' }}
+            >
+              Image URL (Optional)
+            </label>
             <input
               type="text"
               placeholder="Paste image link here..."
               value={image}
               onChange={(e) => setImage(e.target.value)}
-              className="w-full bg-white border border-red-300/30 rounded-2xl p-4 text-red-900 font-medium focus:ring-4 focus:ring-amber-500/10 transition-all outline-none mb-2"
+              className="font-sans"
+              style={{
+                width: '100%',
+                background: '#FFFFFF',
+                border: '1px solid rgba(252, 165, 165, 0.4)',
+                borderRadius: '1rem',
+                padding: '0.9rem 1.25rem',
+                fontSize: '0.9rem',
+                color: '#6B1A1A',
+                outline: 'none',
+                marginBottom: '0.75rem',
+                boxSizing: 'border-box',
+              }}
             />
-            <div className="relative">
+            <div style={{ position: 'relative' }}>
               <input
                 type="file"
                 id="file-upload"
@@ -81,41 +197,100 @@ const AddSong = ({ close }) => {
                 accept="image/*"
                 onChange={(e) => setImageFile(e.target.files[0])}
               />
-              <label 
-                htmlFor="file-upload" 
-                className="flex items-center justify-center gap-2 w-full bg-red-100/50 border-2 border-dashed border-red-900/10 rounded-2xl p-4 text-red-900 font-bold cursor-pointer hover:bg-red-100 transition-all"
+              <label
+                htmlFor="file-upload"
+                className="font-sans cursor-pointer transition-colors"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '0.5rem',
+                  width: '100%',
+                  background: 'rgba(254, 242, 242, 0.6)',
+                  border: '1px dashed rgba(239, 68, 68, 0.3)',
+                  borderRadius: '1rem',
+                  padding: '0.9rem 1rem',
+                  fontSize: '0.875rem',
+                  fontWeight: '600',
+                  color: '#6B1A1A',
+                  boxSizing: 'border-box',
+                }}
               >
                 {imageFile ? `📎 ${imageFile.name}` : "📁 Upload Image File"}
               </label>
             </div>
           </div>
 
-          <div className="space-y-2">
-            <label className="text-[#6B5D5D] text-sm font-bold ml-4">YouTube Link (Optional)</label>
+          {/* YouTube Link */}
+          <div>
+            <label
+              className="font-sans font-bold text-[#6B5D5D]"
+              style={{ fontSize: '0.85rem', display: 'block', marginBottom: '0.5rem' }}
+            >
+              YouTube Link (Optional)
+            </label>
             <input
               type="url"
               placeholder="https://youtube.com/watch?v=..."
               value={youtubeUrl}
               onChange={(e) => setYoutubeUrl(e.target.value)}
-              className="w-full bg-white border border-red-300/30 rounded-2xl p-4 text-red-900 font-medium focus:ring-4 focus:ring-amber-500/10 transition-all outline-none"
+              className="font-sans"
+              style={{
+                width: '100%',
+                background: '#FFFFFF',
+                border: '1px solid rgba(252, 165, 165, 0.4)',
+                borderRadius: '1rem',
+                padding: '0.9rem 1.25rem',
+                fontSize: '0.9rem',
+                color: '#6B1A1A',
+                outline: 'none',
+                boxSizing: 'border-box',
+              }}
             />
           </div>
 
-          <div className="flex gap-4 mt-10">
+          {/* Bottom Actions */}
+          <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>
             <button
               onClick={handleAddSong}
-              className="bg-red-900 text-white font-bold py-4 px-8 rounded-full shadow-lg shadow-red-900/20 hover:bg-red-800 transition-all flex-1"
+              className="cursor-pointer font-sans transition-colors"
+              style={{
+                flex: 1,
+                background: '#6B1A1A',
+                color: '#FFFFFF',
+                border: 'none',
+                borderRadius: '999px',
+                padding: '0.9rem 1.5rem',
+                fontSize: '0.95rem',
+                fontWeight: '600',
+                boxShadow: '0 4px 12px rgba(107,26,26,0.2)',
+              }}
+              onMouseEnter={(e) => e.currentTarget.style.background = '#4A1010'}
+              onMouseLeave={(e) => e.currentTarget.style.background = '#6B1A1A'}
             >
               Add Bhajan
             </button>
 
             <button
               onClick={close}
-              className="bg-[#EADCC7] text-red-900 font-bold py-4 px-8 rounded-full hover:bg-red-900/10 transition-all flex-1"
+              className="cursor-pointer font-sans transition-colors"
+              style={{
+                flex: 1,
+                background: '#EAE0D0',
+                color: '#4A1010',
+                border: 'none',
+                borderRadius: '999px',
+                padding: '0.9rem 1.5rem',
+                fontSize: '0.95rem',
+                fontWeight: '600',
+              }}
+              onMouseEnter={(e) => e.currentTarget.style.background = '#DFD2BE'}
+              onMouseLeave={(e) => e.currentTarget.style.background = '#EAE0D0'}
             >
               Cancel
             </button>
           </div>
+
         </div>
       </div>
     </div>

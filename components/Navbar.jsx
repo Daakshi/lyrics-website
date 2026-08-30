@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
-import { Search, Menu, X } from "lucide-react";
+import { Search, User, Menu, X, Headphones, Plus } from "lucide-react";
 import YoutubeIcon from "./YoutubeIcon";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import Login from "./Login";
 import AddSong from "./AddSong";
 import ChangePassword from "./ChangePassword";
@@ -13,25 +13,11 @@ const Navbar = ({ search, setSearch }) => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [showAddSong, setShowAddSong] = useState(false);
   const [showChangePassword, setShowChangePassword] = useState(false);
-
-  const [logoMousePos, setLogoMousePos] = useState({ x: -1000, y: -1000 });
-  const logoRef = useRef(null);
-
-  const handleLogoMouseMove = (e) => {
-    if (logoRef.current) {
-      const rect = logoRef.current.getBoundingClientRect();
-      setLogoMousePos({
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
-      });
-    }
-  };
+  const [showSearchInput, setShowSearchInput] = useState(false);
 
   useEffect(() => {
     const admin = localStorage.getItem("admin");
-    if (admin === "true") {
-      setIsAdmin(true);
-    }
+    if (admin === "true") setIsAdmin(true);
   }, []);
 
   const handleLogout = () => {
@@ -42,139 +28,178 @@ const Navbar = ({ search, setSearch }) => {
 
   return (
     <>
-      <nav className="bg-[#FDF8F1]/80 backdrop-blur-md border-b border-red-900/10 w-full sticky top-0 z-50 transition-all duration-500">
-        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row justify-between items-center px-8 lg:h-28">
-
-          {/* Logo */}
-          <div className="flex w-full lg:w-auto justify-between items-center py-6 lg:py-0">
-            <Link
-              href="/"
-              className="relative cursor-pointer select-none"
-              ref={logoRef}
-              onMouseMove={handleLogoMouseMove}
-              onMouseLeave={() => setLogoMousePos({ x: -1000, y: -1000 })}
-            >
-              {/* Sharp Logo (hides where mouse is) */}
-              <h1
-                className="text-4xl font-serif font-bold tracking-tight text-[#5D1E1E] flex items-center gap-3 transition-all duration-75 whitespace-nowrap"
-                style={{
-                  WebkitMaskImage: logoMousePos.x !== -1000 ? `radial-gradient(circle 80px at ${logoMousePos.x}px ${logoMousePos.y}px, transparent 0%, black 100%)` : 'none',
-                  maskImage: logoMousePos.x !== -1000 ? `radial-gradient(circle 80px at ${logoMousePos.x}px ${logoMousePos.y}px, transparent 0%, black 100%)` : 'none',
-                }}
-              >
-                <span className="w-10 h-10 bg-red-900 rounded-lg flex items-center justify-center text-white text-2xl font-serif shrink-0">V</span>
-                <span>Vibe with <span className="text-[#C07A2B]">Krishna</span></span>
-              </h1>
-
-              {/* Blurred Logo (appears where mouse is) */}
-              <h1
-                className="absolute top-0 left-0 text-4xl font-serif font-bold tracking-tight text-[#5D1E1E] flex items-center gap-3 pointer-events-none blur-[4px] transition-all duration-75 whitespace-nowrap"
-                style={{
-                  WebkitMaskImage: logoMousePos.x !== -1000 ? `radial-gradient(circle 80px at ${logoMousePos.x}px ${logoMousePos.y}px, black 0%, transparent 100%)` : 'none',
-                  maskImage: logoMousePos.x !== -1000 ? `radial-gradient(circle 80px at ${logoMousePos.x}px ${logoMousePos.y}px, black 0%, transparent 100%)` : 'none',
-                  opacity: logoMousePos.x === -1000 ? 0 : 1
-                }}
-                aria-hidden="true"
-              >
-                <span className="w-10 h-10 bg-red-900 rounded-lg flex items-center justify-center text-white text-2xl font-serif shrink-0">V</span>
-                <span>Vibe with <span className="text-[#C07A2B]">Krishna</span></span>
-              </h1>
-            </Link>
-
-            <div
-              className="lg:hidden text-red-900 hover:text-red-700 transition-all cursor-pointer"
-              onClick={() => setMobileMenu(!mobileMenu)}
-            >
-              {mobileMenu ? <X size={28} /> : <Menu size={32} />}
+      <header className="w-full border-b border-[#6B1A1A]/10 bg-[#F2EBE0]/90 backdrop-blur-md sticky top-0 z-50">
+        <div
+          style={{ maxWidth: '1280px', width: '100%', marginLeft: 'auto', marginRight: 'auto' }}
+          className="px-6 sm:px-10 lg:px-16 h-20 flex items-center justify-between relative"
+        >
+          {/* Left: Brand Logo */}
+          <Link href="/" className="flex items-center gap-3 group select-none shrink-0">
+            <div className="w-9 h-9 rounded-md bg-[#6B1A1A] text-white flex items-center justify-center font-serif text-xl font-bold shadow-sm transition-transform group-hover:scale-105">
+              V
             </div>
-          </div>
+            <div className="flex flex-col leading-tight">
+              <span className="font-serif text-xl font-bold text-[#4A1010] tracking-tight">
+                Vibe
+              </span>
+              <span className="text-[9px] font-sans font-semibold tracking-[0.18em] uppercase text-[#C07A2B]">
+                WITH KRISHNA
+              </span>
+            </div>
+          </Link>
 
-          {/* Search */}
-          {setSearch && (
-            <div className="w-full lg:max-w-2xl mt-2 lg:mt-0 group px-2 lg:px-10">
-              <div className="relative w-full">
-                <input
-                  type="text"
-                  placeholder="Search bhajans, lyrics, artists..."
-                  value={search || ""}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="w-full bg-[#EADCC7]/30 border border-red-900/10 rounded-xl h-14 pl-14 pr-6 text-red-900 placeholder-red-900/40 focus:outline-none focus:bg-white focus:ring-4 focus:ring-amber-500/10 transition-all shadow-inner"
-                />
-                <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-red-900/40 w-6 h-6 group-focus-within:text-amber-600 transition-colors" />
+          {/* Center: Navigation Links */}
+          <nav className="hidden md:flex items-center gap-10 absolute left-1/2 -translate-x-1/2">
+            <NavLink href="/" label="Discover" active />
+            <NavLink href="/#lyrics" label="Lyrics" />
+            <NavLink href="https://youtube.com/@vibewithkrishna-z4z" label="YouTube" external />
+          </nav>
+
+          {/* Right: Actions (Search, Headphones, Admin / Sign In) */}
+          <div className="flex items-center gap-4 shrink-0">
+            {/* Search Input Toggle */}
+            {setSearch && (
+              <div className="relative flex items-center">
+                {showSearchInput ? (
+                  <div className="relative animate-fadeIn">
+                    <input
+                      type="text"
+                      placeholder="Search bhajans..."
+                      value={search || ""}
+                      onChange={(e) => setSearch(e.target.value)}
+                      autoFocus
+                      className="w-40 sm:w-52 bg-[#EDE4D8] border border-[#6B1A1A]/20 rounded-full h-9 pl-3.5 pr-8 text-xs font-sans text-[#4A1010] placeholder-[#9B8B8B] focus:outline-none focus:ring-1 focus:ring-[#C07A2B]"
+                    />
+                    <button
+                      onClick={() => { setShowSearchInput(false); setSearch(""); }}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B1A1A]/50 hover:text-[#6B1A1A]"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => setShowSearchInput(true)}
+                    className="p-2 text-[#6B1A1A] hover:bg-[#6B1A1A]/5 rounded-full transition-colors cursor-pointer"
+                    title="Search"
+                  >
+                    <Search size={18} />
+                  </button>
+                )}
               </div>
-            </div>
-          )}
+            )}
 
-          {/* Desktop Menu */}
-          <div className="hidden lg:flex gap-10 items-center h-full">
+            {/* Audio Headphone Icon */}
             <a
               href="https://youtube.com/@vibewithkrishna-z4z"
               target="_blank"
               rel="noreferrer"
-              className="p-3 bg-red-900/5 rounded-full hover:bg-red-900/10 transition-all"
+              className="p-2 text-[#6B1A1A] hover:bg-[#6B1A1A]/5 rounded-full transition-colors hidden sm:flex items-center justify-center cursor-pointer"
+              title="Listen to Audio"
             >
-              <YoutubeIcon size={28} className="text-red-900" />
+              <Headphones size={19} />
             </a>
 
-            <div className="flex items-center gap-6">
-              {isAdmin ? (
-                <>
-                  <button
-                    className="bg-red-900 text-white font-bold py-3 px-10 rounded-full shadow-lg shadow-red-900/20 hover:bg-red-800 transition-all whitespace-nowrap"
-                    onClick={() => setShowAddSong(true)}
-                  >
-                    Add Bhajan
-                  </button>
-                  <button
-                    className="bg-amber-600 text-white font-bold py-3 px-8 rounded-full shadow-lg shadow-amber-600/20 hover:bg-amber-700 transition-all whitespace-nowrap"
-                    onClick={() => setShowChangePassword(true)}
-                  >
-                    Change Password
-                  </button>
-                  <button
-                    className="text-red-900 font-bold hover:text-red-700 transition-colors whitespace-nowrap"
-                    onClick={handleLogout}
-                  >
-                    Logout
-                  </button>
-                </>
-              ) : (
+            {/* Admin / Sign In Button */}
+            {isAdmin ? (
+              <div className="hidden md:flex items-center gap-3 shrink-0 ml-1">
                 <button
-                  className="bg-red-900 text-white font-bold py-3 px-10 rounded-full shadow-lg shadow-red-900/20 hover:bg-red-800 transition-all whitespace-nowrap"
-                  onClick={() => setShowLogin(true)}
+                  onClick={() => setShowAddSong(true)}
+                  className="bg-[#6B1A1A] hover:bg-[#4A1010] text-white font-sans text-xs md:text-sm font-medium tracking-wide rounded-full transition-all duration-200 flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer shadow-sm hover:shadow"
+                  style={{
+                    padding: '0.55rem 1.25rem',
+                    minHeight: '38px',
+                    lineHeight: '1',
+                  }}
                 >
-                  Login
+                  <Plus size={15} className="shrink-0 text-white" style={{ strokeWidth: 2.5 }} />
+                  <span>Bhajan</span>
                 </button>
-              )}
-            </div>
+                <button
+                  onClick={() => setShowChangePassword(true)}
+                  className="text-[#6B1A1A] hover:text-[#4A1010] text-xs font-sans font-semibold px-2.5 py-1.5 transition-colors cursor-pointer"
+                >
+                  Password
+                </button>
+                <button
+                  onClick={handleLogout}
+                  className="text-[#9B8B8B] hover:text-[#6B1A1A] text-xs font-sans font-medium px-2 py-1.5 transition-colors cursor-pointer"
+                >
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => setShowLogin(true)}
+                className="bg-[#6B1A1A] hover:bg-[#4A1010] text-white font-sans text-xs md:text-sm font-medium tracking-wide rounded-full transition-all duration-200 flex items-center justify-center gap-2.5 whitespace-nowrap shrink-0 cursor-pointer"
+                style={{
+                  padding: '0.65rem 1.6rem',
+                  minHeight: '42px',
+                  lineHeight: '1',
+                }}
+              >
+                <User size={15} className="shrink-0 text-white" style={{ strokeWidth: 2 }} />
+                <span>Sign in</span>
+              </button>
+            )}
+
+            {/* Mobile menu toggle */}
+            <button
+              className="md:hidden p-2 text-[#6B1A1A] hover:bg-[#6B1A1A]/5 rounded-full transition-colors cursor-pointer"
+              onClick={() => setMobileMenu(!mobileMenu)}
+            >
+              {mobileMenu ? <X size={22} /> : <Menu size={22} />}
+            </button>
           </div>
         </div>
 
-        {/* Mobile Menu */}
+        {/* Mobile Menu Dropdown */}
         {mobileMenu && (
-          <div className="lg:hidden p-8 space-y-8 bg-[#FDF8F1] border-t border-red-900/10 animate-fadeIn">
-            <div className="flex flex-col gap-6">
+          <div className="md:hidden border-t border-[#6B1A1A]/10 bg-[#F2EBE0] px-6 py-6 space-y-4 animate-fadeIn">
+            <MobileNavLink href="/" label="Discover" />
+            <MobileNavLink href="/#lyrics" label="Lyrics" />
+            <MobileNavLink href="https://youtube.com/@vibewithkrishna-z4z" label="YouTube" />
+            <div className="pt-2">
               {isAdmin ? (
-                <>
-                  <button className="bg-red-900 text-white font-bold py-4 rounded-2xl w-full" onClick={() => setShowAddSong(true)}>
-                    Add New Bhajan
+                <div className="flex flex-col gap-2">
+                  <button
+                    onClick={() => setShowAddSong(true)}
+                    className="w-full bg-[#6B1A1A] hover:bg-[#4A1010] text-white py-2.5 rounded-full font-medium text-xs flex items-center justify-center gap-1.5"
+                  >
+                    <Plus size={15} />
+                    <span>Add New Bhajan</span>
                   </button>
-                  <button className="bg-amber-600 text-white font-bold py-4 rounded-2xl w-full" onClick={() => setShowChangePassword(true)}>
+                  <button
+                    onClick={() => setShowChangePassword(true)}
+                    className="w-full border border-[#6B1A1A]/20 text-[#6B1A1A] py-2.5 rounded-full font-medium text-xs"
+                  >
                     Change Password
                   </button>
-                  <button className="text-red-900 font-bold w-full py-2" onClick={handleLogout}>
+                  <button
+                    onClick={handleLogout}
+                    className="w-full text-[#9B8B8B] py-2 font-medium text-xs"
+                  >
                     Logout
                   </button>
-                </>
+                </div>
               ) : (
-                <button className="bg-red-900 text-white font-bold py-4 rounded-2xl w-full" onClick={() => setShowLogin(true)}>
-                  Admin Login
+                <button
+                  onClick={() => setShowLogin(true)}
+                  className="w-full bg-[#6B1A1A] hover:bg-[#4A1010] text-white rounded-full font-medium text-xs md:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  style={{
+                    padding: '0.65rem 1.6rem',
+                    minHeight: '42px',
+                    lineHeight: '1',
+                  }}
+                >
+                  <User size={16} />
+                  <span>Sign in</span>
                 </button>
               )}
             </div>
           </div>
         )}
-      </nav>
+      </header>
 
       {/* Modals */}
       {showChangePassword && <ChangePassword close={() => setShowChangePassword(false)} />}
@@ -183,5 +208,30 @@ const Navbar = ({ search, setSearch }) => {
     </>
   );
 };
+
+const NavLink = ({ href, label, active = false, external = false }) => (
+  <a
+    href={href}
+    target={external ? "_blank" : undefined}
+    rel={external ? "noreferrer" : undefined}
+    className={`font-sans text-sm tracking-wide transition-colors relative py-1 ${
+      active ? 'text-[#4A1010] font-semibold' : 'text-[#6B5D5D] hover:text-[#4A1010]'
+    }`}
+  >
+    {label}
+    {active && (
+      <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-[#C07A2B]" />
+    )}
+  </a>
+);
+
+const MobileNavLink = ({ href, label }) => (
+  <a
+    href={href}
+    className="block text-sm text-[#6B5D5D] hover:text-[#4A1010] py-1 font-sans"
+  >
+    {label}
+  </a>
+);
 
 export default Navbar;

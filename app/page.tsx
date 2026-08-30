@@ -26,8 +26,6 @@ export default function Home() {
     }
   }, []);
 
-  // Initial fetch is handled by the debounced search effect on mount
-
   // Debounced search
   useEffect(() => {
     setLoading(true);
@@ -38,12 +36,25 @@ export default function Home() {
   }, [search, fetchSongs]);
 
   return (
-    <>
-      <Navbar search={search} setSearch={setSearch} />
-      <main className="flex-grow">
-        <Hero songs={songs} search={search} loading={loading} />
-      </main>
-      <Footer />
-    </>
+    <div className="relative min-h-screen flex flex-col bg-[#F2EBE0]">
+      {/* Translucent background image covering entire page */}
+      <div
+        className="fixed inset-0 pointer-events-none z-0"
+        style={{
+          backgroundImage: "url('/home-bg.png')",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+          opacity: 0.25,
+        }}
+      />
+      <div className="relative z-10 flex flex-col min-h-screen">
+        <Navbar search={search} setSearch={setSearch} />
+        <main className="flex-grow">
+          <Hero songs={songs} search={search} loading={loading} />
+        </main>
+        <Footer />
+      </div>
+    </div>
   );
 }

@@ -39,63 +39,202 @@ const Login = ({ close }) => {
   };
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black/20 z-[100] p-4 backdrop-blur-md">
-      <div className="bg-[#FDF8F1] border border-red-900/10 rounded-[3rem] w-full max-w-md p-6 md:p-10 relative overflow-hidden shadow-2xl animate-fadeInScale">
-        <div className="absolute -top-20 -right-20 w-40 h-40 bg-amber-500/10 blur-3xl rounded-full"></div>
-        
-        <div className="flex justify-between items-center mb-8 relative">
-          <div className="flex items-center gap-3">
-             <div className="w-10 h-10 bg-red-900 rounded-lg flex items-center justify-center text-white">
-                <Lock size={20} />
-             </div>
-             <h2 className="text-[#5D1E1E] text-3xl font-serif font-bold">Admin Portal</h2>
-          </div>
-          <button onClick={close} className="text-red-900/40 hover:text-red-900 transition-colors p-2 hover:bg-red-900/5 rounded-full">
-            <X size={24} />
-          </button>
-        </div>
-
-        <div className="space-y-6 relative">
-          {error && (
-            <div className="bg-red-100 border border-red-300 text-red-900 rounded-xl p-3 text-center font-medium">
-              {error}
+    <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-[100] p-4 backdrop-blur-sm animate-fadeIn">
+      <div
+        className="relative overflow-hidden animate-fadeInScale"
+        style={{
+          background: '#EDE4D8',
+          border: '1px solid rgba(107,26,26,0.08)',
+          borderRadius: '1.5rem',
+          width: '100%',
+          maxWidth: '440px',
+          padding: '2.5rem',
+          boxShadow: '0 25px 60px rgba(0,0,0,0.2)',
+        }}
+      >
+        {/* Header Row: Icon + Title + Close */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            {/* Lock Icon Circle */}
+            <div
+              style={{
+                width: '44px',
+                height: '44px',
+                borderRadius: '50%',
+                background: 'rgba(107,26,26,0.1)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Lock size={20} style={{ color: '#6B1A1A' }} />
             </div>
-          )}
-          <div className="space-y-2">
-            <label className="text-[#6B5D5D] text-sm font-bold ml-4">Username</label>
-            <div className="relative">
-              <input
-                type="text"
-                placeholder="Enter username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="w-full bg-white border border-red-300/30 rounded-2xl p-4 pl-12 text-red-900 font-medium focus:ring-4 focus:ring-amber-500/10 transition-all outline-none"
-              />
-              <User className="absolute left-4 top-1/2 -translate-y-1/2 text-red-900/30" size={20} />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-[#6B5D5D] text-sm font-bold ml-4">Password</label>
-            <div className="relative">
-              <input
-                type="password"
-                placeholder="Enter password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-white border border-red-300/30 rounded-2xl p-4 pl-12 text-red-900 font-medium focus:ring-4 focus:ring-amber-500/10 transition-all outline-none"
-              />
-              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-red-900/30" size={20} />
-            </div>
+            <h2
+              className="font-serif font-bold text-[#4A1010]"
+              style={{ fontSize: '1.5rem', margin: 0 }}
+            >
+              Admin Portal
+            </h2>
           </div>
 
+          {/* Close Button */}
           <button
-            onClick={handleLogin}
-            className="w-full bg-red-900 text-white font-bold py-4 rounded-full shadow-lg shadow-red-900/20 hover:bg-red-800 transition-all mt-4"
+            onClick={close}
+            className="cursor-pointer transition-colors"
+            style={{
+              background: 'none',
+              border: 'none',
+              color: 'rgba(107,26,26,0.4)',
+              padding: '0.5rem',
+              borderRadius: '50%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+            onMouseEnter={(e) => e.currentTarget.style.color = '#6B1A1A'}
+            onMouseLeave={(e) => e.currentTarget.style.color = 'rgba(107,26,26,0.4)'}
           >
-            Access Dashboard
+            <X size={22} />
           </button>
         </div>
+
+        {/* Error */}
+        {error && (
+          <div
+            style={{
+              background: 'rgba(254,226,226,0.8)',
+              border: '1px solid #fca5a5',
+              color: '#7f1d1d',
+              borderRadius: '0.75rem',
+              padding: '0.75rem',
+              textAlign: 'center',
+              fontSize: '0.8rem',
+              fontWeight: '600',
+              marginBottom: '1.5rem',
+            }}
+          >
+            {error}
+          </div>
+        )}
+
+        {/* Username Field */}
+        <div style={{ marginBottom: '1.25rem' }}>
+          <label
+            className="font-sans font-semibold text-[#4A1010]"
+            style={{ fontSize: '0.8rem', display: 'block', marginBottom: '0.5rem', marginLeft: '0.125rem' }}
+          >
+            Username
+          </label>
+          <div style={{ position: 'relative' }}>
+            <User
+              size={18}
+              style={{
+                position: 'absolute',
+                left: '1rem',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                color: 'rgba(107,26,26,0.3)',
+              }}
+            />
+            <input
+              type="text"
+              placeholder="Enter username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              className="font-sans"
+              style={{
+                width: '100%',
+                background: 'rgba(255,255,255,0.9)',
+                border: '1px solid rgba(107,26,26,0.12)',
+                borderRadius: '0.75rem',
+                padding: '0.85rem 1rem 0.85rem 2.75rem',
+                fontSize: '0.875rem',
+                color: '#4A1010',
+                outline: 'none',
+                boxSizing: 'border-box',
+                transition: 'border-color 0.2s, box-shadow 0.2s',
+              }}
+              onFocus={(e) => {
+                e.target.style.borderColor = '#C07A2B';
+                e.target.style.boxShadow = '0 0 0 3px rgba(192,122,43,0.15)';
+              }}
+              onBlur={(e) => {
+                e.target.style.borderColor = 'rgba(107,26,26,0.12)';
+                e.target.style.boxShadow = 'none';
+              }}
+            />
+          </div>
+        </div>
+
+        {/* Password Field */}
+        <div style={{ marginBottom: '2rem' }}>
+          <label
+            className="font-sans font-semibold text-[#4A1010]"
+            style={{ fontSize: '0.8rem', display: 'block', marginBottom: '0.5rem', marginLeft: '0.125rem' }}
+          >
+            Password
+          </label>
+          <div style={{ position: 'relative' }}>
+            <Lock
+              size={18}
+              style={{
+                position: 'absolute',
+                left: '1rem',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                color: 'rgba(107,26,26,0.3)',
+              }}
+            />
+            <input
+              type="password"
+              placeholder="Enter password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="font-sans"
+              style={{
+                width: '100%',
+                background: 'rgba(255,255,255,0.9)',
+                border: '1px solid rgba(107,26,26,0.12)',
+                borderRadius: '0.75rem',
+                padding: '0.85rem 1rem 0.85rem 2.75rem',
+                fontSize: '0.875rem',
+                color: '#4A1010',
+                outline: 'none',
+                boxSizing: 'border-box',
+                transition: 'border-color 0.2s, box-shadow 0.2s',
+              }}
+              onFocus={(e) => {
+                e.target.style.borderColor = '#C07A2B';
+                e.target.style.boxShadow = '0 0 0 3px rgba(192,122,43,0.15)';
+              }}
+              onBlur={(e) => {
+                e.target.style.borderColor = 'rgba(107,26,26,0.12)';
+                e.target.style.boxShadow = 'none';
+              }}
+            />
+          </div>
+        </div>
+
+        {/* Submit Button */}
+        <button
+          onClick={handleLogin}
+          className="cursor-pointer transition-colors font-sans"
+          style={{
+            width: '100%',
+            background: '#6B1A1A',
+            color: '#fff',
+            border: 'none',
+            borderRadius: '999px',
+            padding: '0.9rem',
+            fontSize: '0.9rem',
+            fontWeight: '600',
+            boxShadow: '0 2px 8px rgba(107,26,26,0.2)',
+          }}
+          onMouseEnter={(e) => e.currentTarget.style.background = '#4A1010'}
+          onMouseLeave={(e) => e.currentTarget.style.background = '#6B1A1A'}
+        >
+          Access Dashboard
+        </button>
       </div>
     </div>
   );

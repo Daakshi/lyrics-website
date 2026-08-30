@@ -1,31 +1,38 @@
 import type { Metadata } from "next";
-import { Playfair_Display } from "next/font/google";
+import { Cormorant_Garamond, Inter } from "next/font/google";
 import "./globals.css";
 
-const playfair = Playfair_Display({
+const cormorant = Cormorant_Garamond({
   variable: "--font-serif",
   subsets: ["latin"],
-  weight: ["400", "700", "900"],
+  weight: ["300", "400", "500", "600", "700"],
+  style: ["normal", "italic"],
+});
+
+const inter = Inter({
+  variable: "--font-sans",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "Vibe Krishna | Premium Bhajan Lyrics & Meanings",
-    template: "%s | Vibe Krishna"
+    default: "Vibe with Krishna | Sacred Bhajan Lyrics & Meanings",
+    template: "%s | Vibe with Krishna"
   },
-  description: "A divine portfolio of Krishna bhajans. Explore premium lyrics, meanings, and immerse yourself in devotion through an aesthetic, seamless experience.",
-  keywords: ["krishna", "bhajan", "lyrics", "devotion", "iskcon", "kirtan", "spirituality"],
+  description: "A gentle collection of Krishna bhajans, sacred lyrics, and timeless stories to bring devotion closer to home. Find your stillness in every verse.",
+  keywords: ["krishna", "bhajan", "lyrics", "devotion", "iskcon", "kirtan", "spirituality", "sacred songs"],
   openGraph: {
-    title: "Vibe Krishna | Premium Bhajan Lyrics",
-    description: "A divine portfolio of Krishna bhajans. Explore premium lyrics, meanings, and immerse yourself in devotion.",
-    url: "https://vibekrishna.com",
-    siteName: "Vibe Krishna",
+    title: "Vibe with Krishna | Sacred Bhajan Lyrics",
+    description: "A gentle collection of Krishna bhajans, sacred lyrics, and timeless stories to bring devotion closer to home.",
+    url: "https://vibewithkrishna.com",
+    siteName: "Vibe with Krishna",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Vibe Krishna | Premium Bhajan Lyrics",
-    description: "Explore premium lyrics, meanings, and immerse yourself in devotion.",
+    title: "Vibe with Krishna | Sacred Bhajan Lyrics",
+    description: "Find your stillness in every verse. Explore sacred bhajan lyrics and meanings.",
   },
 };
 
@@ -35,8 +42,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${playfair.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-[#FDF8F1]">{children}</body>
+    <html lang="en" className={`${cormorant.variable} ${inter.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col" style={{ background: 'var(--bg)' }}>{children}</body>
     </html>
   );
 }

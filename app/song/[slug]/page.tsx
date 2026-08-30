@@ -43,9 +43,7 @@ export default async function SongPage({ params }: Props) {
   return (
     <>
       <Navbar search="" setSearch={null} />
-      <main className="flex-grow py-12">
         <Lyrics song={song} />
-      </main>
       <Footer />
     </>
   );
