@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { startSession } from "@/lib/adminSession";
 
 export async function POST(req) {
   try {
@@ -32,6 +33,7 @@ export async function POST(req) {
       );
     }
 
+    await startSession(admin);
     return Response.json({ success: true });
   } catch (error) {
     console.error("[admin-login] Error:", error);
