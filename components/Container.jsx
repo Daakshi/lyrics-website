@@ -349,7 +349,7 @@ function SongCard({ song, index, isAdmin, onEdit, onDelete }) {
           }}
         >
           {/* Stretched over the whole card */}
-          <Link href={songPath(song.slug)} lang={scriptLang(song.title)} className="after:absolute after:inset-0 after:content-['']">
+          <Link href={songPath(song)} lang={scriptLang(song.title)} className="after:absolute after:inset-0 after:content-['']">
             {song.title}
           </Link>
         </h3>

@@ -1,9 +1,11 @@
+import { publicSlug } from "./latinSlug";
+
 export const SITE_URL = "https://vibewithkrishna.com";
 export const SITE_NAME = "Vibe with Krishna";
 
-/** Site-relative path of a song page, safe for slugs in any script. */
-export function songPath(slug: string) {
-  return `/song/${encodeURIComponent(slug)}`;
+/** Site-relative path of a song page. */
+export function songPath(song: { slug: string; title: string }) {
+  return `/song/${encodeURIComponent(publicSlug(song))}`;
 }
 
 /** Site-relative path of a page of the collection. Page 1 is the home page. */

@@ -4,7 +4,7 @@ import { ArrowLeft, Share2, Copy, Check, X, Headphones } from "lucide-react";
 import { useState, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { extractYouTubeId } from "@/lib/youtube";
-import { scriptLang } from "@/lib/site";
+import { scriptLang, songPath } from "@/lib/site";
 
 const Lyrics = ({ song }) => {
   const [toast, setToast] = useState(null);
@@ -24,7 +24,7 @@ const Lyrics = ({ song }) => {
       `🎵 ${song.title}\n\n` +
       `${lyricsSnippet}\n\n` +
       `Read full lyrics here 👇\n` +
-      `${window.location.href}`
+      `${window.location.origin}${songPath(song)}`
     );
   }, [song]);
 
@@ -34,8 +34,7 @@ const Lyrics = ({ song }) => {
       if (navigator.share) {
         await navigator.share({
           title: song.title,
-          text: shareText,
-          url: window.location.href,
+          text: shareText, // has the link in it; a url as well would show it twice
         });
       } else {
         await navigator.clipboard.writeText(shareText);

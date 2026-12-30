@@ -9,13 +9,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const songs = await prisma.song.findMany({
     select: {
       slug: true,
+      title: true,
       updatedAt: true,
     },
     orderBy: { updatedAt: "desc" },
   });
 
   const songEntries = songs.map((song) => ({
-    url: SITE_URL + songPath(song.slug),
+    url: SITE_URL + songPath(song),
     lastModified: song.updatedAt,
     changeFrequency: "weekly" as const,
     priority: 0.8,
