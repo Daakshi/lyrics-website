@@ -2,6 +2,30 @@ import { prisma } from "@/lib/prisma";
 import { generateUniqueSlug } from "@/lib/slugify";
 import { uploadImage, deleteImage, extractPublicId } from "@/lib/cloudinary";
 
+export async function GET(req, { params }) {
+  try {
+    const { slug } = await params;
+    const song = await prisma.song.findUnique({
+      where: { slug: decodeURIComponent(slug) },
+    });
+
+    if (!song) {
+      return Response.json(
+        { success: false, message: "Song not found" },
+        { status: 404 }
+      );
+    }
+
+    return Response.json({ success: true, song });
+  } catch (error) {
+    console.error("[songs/[slug] GET] Error:", error);
+    return Response.json(
+      { success: false, message: "Internal server error" },
+      { status: 500 }
+    );
+  }
+}
+
 export async function PUT(req, { params }) {
   try {
     const { slug: rawSlug } = await params;

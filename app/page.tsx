@@ -1,60 +1,59 @@
-"use client";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import Home from "@/components/Home";
+import JsonLd from "@/components/JsonLd";
+import { getSongsPage, parsePage, PAGE_SIZE } from "@/lib/songs";
+import { collectionPath, SITE_NAME, SITE_URL } from "@/lib/site";
 
-import { useState, useEffect, useCallback } from "react";
-import Navbar from "@/components/Navbar";
-import Hero from "@/components/Hero";
-import Lyrics from "@/components/Lyrics";
-import Footer from "@/components/Footer";
+type Props = {
+  searchParams: Promise<{ page?: string | string[] }>;
+};
 
-export default function Home() {
-  const [search, setSearch] = useState("");
-  const [songs, setSongs] = useState([]);
-  const [selectedSong, setSelectedSong] = useState(null);
-  const [loading, setLoading] = useState(true);
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const page = parsePage((await searchParams).page);
+  const canonical = collectionPath(page);
+  if (page === 1) return { alternates: { canonical } };
 
-  // Fetch songs from API with search query
-  const fetchSongs = useCallback(async (query: string) => {
-    try {
-      const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
-      const data = await res.json();
-      setSongs(data.songs || []);
-    } catch (err) {
-      console.error("Failed to fetch songs:", err);
-      setSongs([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  // The layout's title template doesn't apply to a page in the same segment
+  return {
+    title: `Krishna Bhajan Lyrics – Page ${page} | ${SITE_NAME}`,
+    description: `Page ${page} of our collection of Krishna bhajans, with sacred lyrics to read and sing along.`,
+    alternates: { canonical },
+  };
+}
 
-  // Debounced search
-  useEffect(() => {
-    setLoading(true);
-    const timer = setTimeout(() => {
-      fetchSongs(search);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [search, fetchSongs]);
+export default async function HomePage({ searchParams }: Props) {
+  const page = parsePage((await searchParams).page);
+  const initial = await getSongsPage(page);
+
+  if (page > initial.totalPages) notFound();
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-[#F2EBE0]">
-      {/* Translucent background image covering entire page */}
-      <div
-        className="fixed inset-0 pointer-events-none z-0"
-        style={{
-          backgroundImage: "url('/home-bg.png')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-          opacity: 0.25,
-        }}
-      />
-      <div className="relative z-10 flex flex-col min-h-screen">
-        <Navbar search={search} setSearch={setSearch} />
-        <main className="flex-grow">
-          <Hero songs={songs} search={search} loading={loading} />
-        </main>
-        <Footer />
-      </div>
-    </div>
+    <>
+      {page === 1 && (
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "WebSite",
+                "@id": `${SITE_URL}/#website`,
+                url: SITE_URL,
+                name: SITE_NAME,
+                publisher: { "@id": `${SITE_URL}/#organization` },
+              },
+              {
+                "@type": "Organization",
+                "@id": `${SITE_URL}/#organization`,
+                url: SITE_URL,
+                name: SITE_NAME,
+                sameAs: ["https://youtube.com/@vibewithkrishna-z4z"],
+              },
+            ],
+          }}
+        />
+      )}
+      <Home key={page} initial={initial} pageSize={PAGE_SIZE} />
+    </>
   );
 }
