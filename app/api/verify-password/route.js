@@ -1,13 +1,11 @@
-import { prisma } from "@/lib/prisma";
+import { getAdmin, unauthorized } from "@/lib/adminSession";
 
 export async function POST(req) {
   try {
     const { password } = await req.json();
 
-    const admin = await prisma.admin.findFirst();
-    if (!admin) {
-      return Response.json({ success: false, message: "No admin configured" });
-    }
+    const admin = await getAdmin();
+    if (!admin) return unauthorized();
 
     if (admin.password === password) {
       return Response.json({ success: true });

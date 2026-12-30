@@ -1,11 +1,14 @@
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 import { prisma } from "@/lib/prisma";
+import { getAdmin, unauthorized } from "@/lib/adminSession";
 import { generateUniqueSlug } from "@/lib/slugify";
 import { uploadImage } from "@/lib/cloudinary";
 
 export async function POST(req) {
   try {
+    if (!(await getAdmin())) return unauthorized();
+
     const formData = await req.formData();
     const title = formData.get("title");
     const lyrics = formData.get("lyrics");

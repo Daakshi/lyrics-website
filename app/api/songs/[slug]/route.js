@@ -1,9 +1,12 @@
 import { prisma } from "@/lib/prisma";
+import { getAdmin, unauthorized } from "@/lib/adminSession";
 import { generateUniqueSlug } from "@/lib/slugify";
 import { uploadImage, deleteImage, extractPublicId } from "@/lib/cloudinary";
 
 export async function PUT(req, { params }) {
   try {
+    if (!(await getAdmin())) return unauthorized();
+
     const { slug: rawSlug } = await params;
     const slug = decodeURIComponent(rawSlug);
     const formData = await req.formData();
@@ -78,6 +81,8 @@ export async function PUT(req, { params }) {
 
 export async function DELETE(req, { params }) {
   try {
+    if (!(await getAdmin())) return unauthorized();
+
     const { slug: rawSlug } = await params;
     const slug = decodeURIComponent(rawSlug);
 

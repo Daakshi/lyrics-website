@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import Login from "./Login";
 import AddSong from "./AddSong";
 import ChangePassword from "./ChangePassword";
+import { adminFetch } from "@/lib/adminFetch";
 
 const Navbar = ({ search, setSearch }) => {
   const [showLogin, setShowLogin] = useState(false);
@@ -20,7 +21,8 @@ const Navbar = ({ search, setSearch }) => {
     if (admin === "true") setIsAdmin(true);
   }, []);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    if (!(await adminFetch("/api/admin-logout", { method: "POST" }))) return;
     localStorage.removeItem("admin");
     setIsAdmin(false);
     window.location.reload();

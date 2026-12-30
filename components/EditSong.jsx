@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { X } from "lucide-react";
+import { adminFetch } from "@/lib/adminFetch";
 
 const EditSong = ({ song, close }) => {
   const [title, setTitle] = useState("");
@@ -36,18 +37,14 @@ const EditSong = ({ song, close }) => {
       formData.append("imageFile", imageFile);
     }
 
-    fetch(`/api/songs/${song.slug}`, {
+    adminFetch(`/api/songs/${song.slug}`, {
       method: "PUT",
       body: formData,
-    })
-      .then((res) => res.json())
-      .then(() => {
-        setTimeout(() => {
-          close();
-          window.location.reload();
-        }, 300);
-      })
-      .catch((err) => console.log(err));
+    }).then((saved) => {
+      if (!saved) return;
+      close();
+      window.location.reload();
+    });
   };
 
   return (

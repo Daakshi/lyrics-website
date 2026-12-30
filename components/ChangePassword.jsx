@@ -24,7 +24,7 @@ const ChangePassword = ({ close }) => {
         if (data.success) {
           setStep(2);
         } else {
-          setError("Incorrect current password");
+          setError(data.message === "Invalid password" ? "Incorrect current password" : data.message);
         }
       })
       .catch((err) => {

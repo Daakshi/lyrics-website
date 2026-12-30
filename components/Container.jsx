@@ -1,5 +1,6 @@
 "use client";
 
+import { adminFetch } from "@/lib/adminFetch";
 import { Pencil, Trash2, X, AlertTriangle } from "lucide-react";
 import { useState, useEffect } from "react";
 import EditSong from "./EditSong";
@@ -23,17 +24,12 @@ export default function Container({ songs = [], search = "", loading = false }) 
   const confirmDelete = () => {
     if (!deletingSong) return;
     setIsDeleting(true);
-    fetch(`/api/songs/${deletingSong.slug}`, { method: "DELETE" })
-      .then((res) => res.json())
-      .then(() => {
-        setDeletingSong(null);
-        setIsDeleting(false);
-        window.location.reload();
-      })
-      .catch((err) => {
-        console.error(err);
-        setIsDeleting(false);
-      });
+    adminFetch(`/api/songs/${deletingSong.slug}`, { method: "DELETE" }).then((deleted) => {
+      setIsDeleting(false);
+      if (!deleted) return;
+      setDeletingSong(null);
+      window.location.reload();
+    });
   };
 
   return (
