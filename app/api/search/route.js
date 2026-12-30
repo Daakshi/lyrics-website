@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 import { prisma } from "@/lib/prisma";
-import { searchSongs } from "@/lib/semanticSearch";
+import { searchSongs } from "@/lib/songSearch";
 import { getSongsPage, parsePage, toListItem, PAGE_SIZE } from "@/lib/songs";
 
 export async function GET(req) {
@@ -31,8 +31,7 @@ export async function GET(req) {
       },
     });
 
-    // Perform hybrid multilingual semantic search
-    const results = await searchSongs(allSongs, query);
+    const results = searchSongs(allSongs, query);
 
     return Response.json({
       songs: results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(toListItem),
