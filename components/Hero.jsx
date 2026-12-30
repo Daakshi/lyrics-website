@@ -2,11 +2,11 @@
 
 import Container from './Container';
 
-const Hero = ({ songs, search, loading }) => {
+const Hero = ({ search, ...listProps }) => {
   const containerStyle = { maxWidth: '1280px', width: '100%', marginLeft: 'auto', marginRight: 'auto' };
 
   return (
-    <main className="w-full bg-transparent overflow-hidden">
+    <div className="w-full bg-transparent overflow-hidden">
       {/* ── 1. Hero Main Section ── */}
       {!search && (
         <section className="w-full bg-transparent">
@@ -173,6 +173,7 @@ const Hero = ({ songs, search, loading }) => {
                 href="https://youtube.com/@vibewithkrishna-z4z"
                 target="_blank"
                 rel="noreferrer"
+                aria-label="Vibe with Krishna on YouTube"
                 className="rounded-full border border-[#6B1A1A]/20 flex items-center justify-center text-[#6B1A1A] hover:bg-[#6B1A1A] hover:text-white transition-all duration-300 shrink-0"
                 style={{ width: '48px', height: '48px', fontSize: '18px' }}
               >
@@ -190,10 +191,10 @@ const Hero = ({ songs, search, loading }) => {
           style={{ ...containerStyle, paddingTop: '5rem', paddingBottom: '5rem' }}
           className="px-6 sm:px-10 lg:px-16"
         >
-          <Container songs={songs} search={search} loading={loading} />
+          <Container search={search} {...listProps} />
         </div>
       </section>
-    </main>
+    </div>
   );
 };
 

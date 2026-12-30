@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import "./globals.css";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-serif",
@@ -16,6 +17,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Vibe with Krishna | Sacred Bhajan Lyrics & Meanings",
     template: "%s | Vibe with Krishna"
@@ -25,8 +27,8 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Vibe with Krishna | Sacred Bhajan Lyrics",
     description: "A gentle collection of Krishna bhajans, sacred lyrics, and timeless stories to bring devotion closer to home.",
-    url: "https://vibewithkrishna.com",
-    siteName: "Vibe with Krishna",
+    url: "/",
+    siteName: SITE_NAME,
     type: "website",
   },
   twitter: {

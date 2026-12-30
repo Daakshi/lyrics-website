@@ -4,10 +4,21 @@ import { adminFetch } from "@/lib/adminFetch";
 import { Pencil, Trash2, X, AlertTriangle } from "lucide-react";
 import { useState, useEffect } from "react";
 import EditSong from "./EditSong";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import Pagination from "./Pagination";
+import { scriptLang, songPath } from "@/lib/site";
 
-export default function Container({ songs = [], search = "", loading = false }) {
-  const router = useRouter();
+export default function Container({
+  songs = [],
+  search = "",
+  loading = false,
+  firstIndex = 0,
+  page = 1,
+  totalPages = 1,
+  failed = false,
+  onRetry,
+  onSelectPage,
+}) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [editingSong, setEditingSong] = useState(null);
   const [showEditModal, setShowEditModal] = useState(false);
@@ -20,6 +31,20 @@ export default function Container({ songs = [], search = "", loading = false }) 
     const admin = localStorage.getItem("admin");
     if (admin === "true") setIsAdmin(true);
   }, []);
+
+  // The list only holds what the cards show; the form needs the lyrics too
+  const openEdit = async (song) => {
+    try {
+      const res = await fetch(`/api/songs/${encodeURIComponent(song.slug)}`);
+      const data = await res.json();
+      if (!data.success) throw new Error(data.message);
+      setEditingSong(data.song);
+      setShowEditModal(true);
+    } catch (err) {
+      console.error("Failed to load song:", err);
+      alert("Could not load this bhajan. Please try again.");
+    }
+  };
 
   const confirmDelete = () => {
     if (!deletingSong) return;
@@ -90,7 +115,7 @@ export default function Container({ songs = [], search = "", loading = false }) 
             </div>
           ))}
         </div>
-      ) : songs.length === 0 ? (
+      ) : songs.length === 0 && !failed ? (
         /* Empty State */
         <div
           style={{
@@ -106,7 +131,9 @@ export default function Container({ songs = [], search = "", loading = false }) 
             No Bhajans Found
           </h3>
           <p className="font-sans text-[#6B5D5D]" style={{ fontSize: '0.875rem' }}>
-            We couldn&apos;t find any bhajans matching &ldquo;{search}&rdquo;.
+            {search
+              ? <>We couldn&apos;t find any bhajans matching &ldquo;{search}&rdquo;.</>
+              : "New bhajans are on their way."}
           </p>
         </div>
       ) : (
@@ -119,15 +146,29 @@ export default function Container({ songs = [], search = "", loading = false }) 
             <SongCard
               key={song.slug ?? index}
               song={song}
-              index={index}
+              index={firstIndex + index}
               isAdmin={isAdmin}
-              onEdit={() => { setEditingSong(song); setShowEditModal(true); }}
+              onEdit={() => openEdit(song)}
               onDelete={() => setDeletingSong(song)}
-              onClick={() => router.push(`/song/${song.slug}`)}
             />
           ))}
         </div>
       )}
+
+      {failed && (
+        <div className="font-sans text-sm text-[#6B5D5D] text-center" style={{ paddingTop: '2rem' }}>
+          <p style={{ marginBottom: '1rem' }}>Could not load the bhajans.</p>
+          <button
+            onClick={onRetry}
+            className="bg-[#6B1A1A] hover:bg-[#4A1010] text-white font-medium rounded-full transition-colors cursor-pointer"
+            style={{ padding: '0.65rem 1.6rem' }}
+          >
+            Try again
+          </button>
+        </div>
+      )}
+
+      <Pagination page={page} totalPages={totalPages} onSelect={onSelectPage} />
 
       {/* Edit Modal */}
       {showEditModal && editingSong && (
@@ -234,11 +275,10 @@ export default function Container({ songs = [], search = "", loading = false }) 
   );
 }
 
-function SongCard({ song, index, isAdmin, onEdit, onDelete, onClick }) {
+function SongCard({ song, index, isAdmin, onEdit, onDelete }) {
   return (
     <div
-      onClick={onClick}
-      className="group cursor-pointer transition-all duration-300"
+      className="group relative cursor-pointer transition-all duration-300"
       style={{
         background: '#EDE4D8',
         border: '1px solid rgba(107,26,26,0.06)',
@@ -269,8 +309,11 @@ function SongCard({ song, index, isAdmin, onEdit, onDelete, onClick }) {
         }}
       >
         <img
-          src={song.image || `https://images.unsplash.com/photo-1544923246-77307dd654ca?q=80&w=200&h=200&auto=format&fit=crop`}
+          src={song.image || "/song-placeholder.svg"}
           alt={song.title}
+          width={100}
+          height={100}
+          loading="lazy"
           style={{
             width: '100%',
             height: '100%',
@@ -305,7 +348,10 @@ function SongCard({ song, index, isAdmin, onEdit, onDelete, onClick }) {
             WebkitBoxOrient: 'vertical',
           }}
         >
-          {song.title}
+          {/* Stretched over the whole card */}
+          <Link href={songPath(song.slug)} lang={scriptLang(song.title)} className="after:absolute after:inset-0 after:content-['']">
+            {song.title}
+          </Link>
         </h3>
 
         {/* View Link */}
@@ -320,9 +366,9 @@ function SongCard({ song, index, isAdmin, onEdit, onDelete, onClick }) {
 
           {/* Admin Controls */}
           {isAdmin && (
-            <div className="flex" style={{ gap: '0.25rem' }}>
+            <div className="flex relative z-10" style={{ gap: '0.25rem' }}>
               <button
-                onClick={(e) => { e.stopPropagation(); onEdit(); }}
+                onClick={onEdit}
                 className="rounded-full text-[#6B1A1A] hover:bg-[#6B1A1A] hover:text-white transition-colors"
                 style={{ padding: '0.375rem' }}
                 title="Edit"
@@ -330,7 +376,7 @@ function SongCard({ song, index, isAdmin, onEdit, onDelete, onClick }) {
                 <Pencil size={12} />
               </button>
               <button
-                onClick={(e) => { e.stopPropagation(); onDelete(); }}
+                onClick={onDelete}
                 className="rounded-full text-[#6B1A1A] hover:bg-red-600 hover:text-white transition-colors"
                 style={{ padding: '0.375rem' }}
                 title="Delete"

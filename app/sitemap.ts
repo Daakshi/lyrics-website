@@ -1,21 +1,21 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
+import { SITE_URL, songPath } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = "https://vibewithkrishna.com";
-
   // Fetch all songs from the database to dynamically generate song pages URLs
   const songs = await prisma.song.findMany({
     select: {
       slug: true,
       updatedAt: true,
     },
+    orderBy: { updatedAt: "desc" },
   });
 
   const songEntries = songs.map((song) => ({
-    url: `${baseUrl}/song/${encodeURIComponent(song.slug)}`,
+    url: SITE_URL + songPath(song.slug),
     lastModified: song.updatedAt,
     changeFrequency: "weekly" as const,
     priority: 0.8,
@@ -23,8 +23,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     {
-      url: baseUrl,
-      lastModified: new Date(),
+      url: SITE_URL,
+      lastModified: songs[0]?.updatedAt,
       changeFrequency: "daily" as const,
       priority: 1.0,
     },

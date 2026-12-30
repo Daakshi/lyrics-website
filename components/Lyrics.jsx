@@ -4,6 +4,7 @@ import { ArrowLeft, Share2, Copy, Check, X, Headphones } from "lucide-react";
 import { useState, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { extractYouTubeId } from "@/lib/youtube";
+import { scriptLang } from "@/lib/site";
 
 const Lyrics = ({ song }) => {
   const [toast, setToast] = useState(null);
@@ -98,8 +99,11 @@ const Lyrics = ({ song }) => {
             }}
           >
             <img
-              src={song.image || "https://images.unsplash.com/photo-1544923246-77307dd654ca?q=80&w=400&auto=format&fit=crop"}
+              src={song.image || "/song-placeholder.svg"}
               alt={song.title}
+              width={200}
+              height={240}
+              fetchPriority="high"
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />
           </div>
@@ -107,6 +111,7 @@ const Lyrics = ({ song }) => {
           {/* Title + Buttons */}
           <div style={{ flex: 1, minWidth: 0, paddingTop: '0.5rem' }}>
             <h1
+              lang={scriptLang(song.title)}
               className="font-serif font-bold text-[#4A1010]"
               style={{
                 fontSize: 'clamp(1.5rem, 4vw, 2.75rem)',
@@ -189,7 +194,7 @@ const Lyrics = ({ song }) => {
         {/* ── YouTube Player Section ── */}
         {videoId && (
           <div style={{ marginBottom: '2rem' }}>
-            <h3
+            <h2
               className="font-serif font-bold text-[#4A1010]"
               style={{
                 fontSize: '1.1rem',
@@ -201,7 +206,7 @@ const Lyrics = ({ song }) => {
             >
               <Headphones size={20} style={{ color: '#6B1A1A' }} />
               Listen while reading lyrics
-            </h3>
+            </h2>
             <div
               style={{
                 borderRadius: '1rem',
@@ -215,7 +220,8 @@ const Lyrics = ({ song }) => {
                 width="100%"
                 height="240"
                 src={`https://www.youtube.com/embed/${videoId}`}
-                title="YouTube player"
+                title={`${song.title} – YouTube video`}
+                loading="lazy"
                 frameBorder="0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
@@ -237,6 +243,7 @@ const Lyrics = ({ song }) => {
           }}
         >
           <pre
+            lang={scriptLang(song.lyrics)}
             className="font-serif text-[#2A1010]"
             style={{
               whiteSpace: 'pre-wrap',
