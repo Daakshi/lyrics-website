@@ -1,7 +1,7 @@
 "use client";
 
 import { Pencil, Trash2, X, AlertTriangle } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import EditSong from "./EditSong";
 import Link from "next/link";
 import Pagination from "./Pagination";
@@ -14,11 +14,10 @@ export default function Container({
   firstIndex = 0,
   page = 1,
   totalPages = 1,
-  loadingMore = false,
   failed = false,
-  onLoadMore,
+  onRetry,
+  onSelectPage,
 }) {
-  const sentinelRef = useRef(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [editingSong, setEditingSong] = useState(null);
   const [showEditModal, setShowEditModal] = useState(false);
@@ -31,20 +30,6 @@ export default function Container({
     const admin = localStorage.getItem("admin");
     if (admin === "true") setIsAdmin(true);
   }, []);
-
-  // Load the next page shortly before the end of the list scrolls into view.
-  // The end also counts when it is above the view, after a jump to the footer.
-  // Observing anew after each page reports again if the end is still in view.
-  const autoLoad = !loading && !failed && page < totalPages;
-  useEffect(() => {
-    if (!autoLoad || !sentinelRef.current) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) onLoadMore(); },
-      { rootMargin: "100000px 0px 400px 0px" }
-    );
-    observer.observe(sentinelRef.current);
-    return () => observer.disconnect();
-  }, [autoLoad, onLoadMore]);
 
   // The list only holds what the cards show; the form needs the lyrics too
   const openEdit = async (song) => {
@@ -174,15 +159,11 @@ export default function Container({
         </div>
       )}
 
-      {/* Auto-load status */}
-      <div ref={sentinelRef} role="status" className="font-sans text-sm text-[#6B5D5D] text-center" style={{ overflowAnchor: 'none' }}>
-        {loadingMore && <p style={{ paddingTop: '2rem' }}>Loading more bhajans…</p>}
-      </div>
-      {failed && !loadingMore && (
+      {failed && (
         <div className="font-sans text-sm text-[#6B5D5D] text-center" style={{ paddingTop: '2rem' }}>
           <p style={{ marginBottom: '1rem' }}>Could not load the bhajans.</p>
           <button
-            onClick={onLoadMore}
+            onClick={onRetry}
             className="bg-[#6B1A1A] hover:bg-[#4A1010] text-white font-medium rounded-full transition-colors cursor-pointer"
             style={{ padding: '0.65rem 1.6rem' }}
           >
@@ -191,8 +172,7 @@ export default function Container({
         </div>
       )}
 
-      {/* Searches have no address of their own to link to */}
-      {!search && <Pagination page={page} totalPages={totalPages} />}
+      <Pagination page={page} totalPages={totalPages} onSelect={onSelectPage} />
 
       {/* Edit Modal */}
       {showEditModal && editingSong && (

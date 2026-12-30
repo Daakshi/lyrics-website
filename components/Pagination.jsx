@@ -12,22 +12,32 @@ function pageItems(current, total) {
 }
 
 const base = "font-sans text-sm rounded-full flex items-center justify-center transition-colors";
-const linkClass = `${base} text-[#6B1A1A] hover:bg-[#6B1A1A]/10`;
+const linkClass = `${base} cursor-pointer text-[#6B1A1A] hover:bg-[#6B1A1A]/10`;
 const size = { minWidth: "2.5rem", height: "2.5rem", padding: "0 0.75rem" };
 
-/** Real links, so every page can be reached without JavaScript and by crawlers. */
-export default function Pagination({ page, totalPages }) {
+/** A link to a page of the collection, or a button when `onSelect` is given. */
+function PageLink({ page, onSelect, ...props }) {
+  if (onSelect) {
+    return <button type="button" onClick={() => onSelect(page)} className={linkClass} style={size} {...props} />;
+  }
+  return <Link href={`${collectionPath(page)}#lyrics`} className={linkClass} style={size} {...props} />;
+}
+
+/**
+ * The collection gets real links, so every page can be reached without JavaScript
+ * and by crawlers. Searches have no address to link to and pass `onSelect`.
+ */
+export default function Pagination({ page, totalPages, onSelect }) {
   if (totalPages <= 1) return null;
-  const href = (p) => `${collectionPath(p)}#lyrics`;
 
   return (
     <nav
       aria-label="Bhajan pages"
       className="flex items-center justify-center flex-wrap"
-      style={{ gap: "0.35rem", marginTop: "2.5rem", overflowAnchor: "none" }}
+      style={{ gap: "0.35rem", marginTop: "2.5rem" }}
     >
       {page > 1 && (
-        <Link href={href(page - 1)} className={linkClass} style={size}>← Previous</Link>
+        <PageLink page={page - 1} onSelect={onSelect}>← Previous</PageLink>
       )}
       {pageItems(page, totalPages).map((p, i) =>
         p === null ? (
@@ -37,11 +47,11 @@ export default function Pagination({ page, totalPages }) {
             {p}
           </span>
         ) : (
-          <Link key={p} href={href(p)} aria-label={`Page ${p}`} className={linkClass} style={size}>{p}</Link>
+          <PageLink key={p} page={p} onSelect={onSelect} aria-label={`Page ${p}`}>{p}</PageLink>
         )
       )}
       {page < totalPages && (
-        <Link href={href(page + 1)} className={linkClass} style={size}>Next →</Link>
+        <PageLink page={page + 1} onSelect={onSelect}>Next →</PageLink>
       )}
     </nav>
   );
