@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import { cache } from "react";
-import { prisma } from "@/lib/prisma";
+import { findSongByAddress } from "@/lib/songs";
 import Navbar from "@/components/Navbar";
 import Lyrics from "@/components/Lyrics";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import { scriptLang, SITE_NAME, SITE_URL, songPath, truncate } from "@/lib/site";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 type Props = {
   params: Promise<{ slug: string }>;
 };
 
 // Shared by the metadata and the page, so a request queries the song once
-const getSong = cache((slug: string) => prisma.song.findUnique({ where: { slug } }));
+const getSong = cache((slug: string) => findSongByAddress(slug));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug: rawSlug } = await params;
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     `${title}${song.artist ? ` by ${song.artist}` : ""}. ${song.lyrics || "Read the full bhajan lyrics."}`,
     160
   );
-  const url = songPath(song.slug);
+  const url = songPath(song);
   const images = [song.image ? { url: song.image, alt: song.title } : "/opengraph-image"];
 
   return {
@@ -50,13 +50,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function SongPage({ params }: Props) {
   const { slug: rawSlug } = await params;
-  const song = await getSong(decodeURIComponent(rawSlug));
+  const slug = decodeURIComponent(rawSlug);
+  const song = await getSong(slug);
 
   if (!song) {
     notFound();
   }
 
-  const url = SITE_URL + songPath(song.slug);
+  // Addresses with the Hindi slug were shared before there were Latin ones
+  const path = songPath(song);
+  if (path !== `/song/${encodeURIComponent(slug)}`) {
+    permanentRedirect(path);
+  }
+
+  const url = SITE_URL + path;
 
   return (
     <>
